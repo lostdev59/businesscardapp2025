@@ -17,6 +17,8 @@ obj/
 *.ilk
 *.pdb
 *.cache
+*.vs/
+
 
 # Local config/secrets
 .env
