@@ -1,0 +1,16 @@
+<div class="card shadow-sm text-center mx-auto" style="max-width: 300px;">
+  <div class="card-body">
+    <h5 class="fw-bold">{{ card.name }}</h5>
+    <p>{{ card.gender }}</p>
+    <p>{{ card.email }}</p>
+    <p>{{ card.phone }}</p>
+    <p>{{ card.address }}</p>
+
+    <div *ngIf="card.photoBase64">
+      <img [src]="'data:image/jpeg;base64,' + card.photoBase64"
+           alt="Business card photo"
+           class="img-fluid rounded mt-2"
+           style="max-height: 200px;" />
+    </div>
+  </div>
+</div>

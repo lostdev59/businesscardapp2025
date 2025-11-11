@@ -1,0 +1,174 @@
+<div class="container mt-4">
+  <h3 class="text-center mb-4">Add Business Card</h3>
+
+  <div class="text-center mb-3">
+    <button class="btn btn-outline-primary me-2" (click)="csvInput.click()">Import CSV</button>
+    <input type="file" #csvInput hidden (change)="onCsvSelected($event)" accept=".csv">
+    <button class="btn btn-outline-primary" (click)="xmlInput.click()">Import XML</button>
+    <input type="file" #xmlInput hidden (change)="onXmlSelected($event)" accept=".xml">
+  </div>
+
+  <form [formGroup]="form" novalidate class="p-4 shadow-sm bg-white rounded">
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Name *</label>
+        <input formControlName="name"
+               class="form-control"
+               [ngClass]="{'is-invalid': f.name.invalid && (f.name.touched || submitted)}" />
+        <div class="invalid-feedback" *ngIf="f.name.errors && (f.name.touched || submitted)">
+          <ng-container *ngIf="f.name.errors['required']">Name is required.</ng-container>
+          <ng-container *ngIf="f.name.errors['maxlength']">Max 100 characters.</ng-container>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Gender *</label>
+        <select formControlName="gender"
+                class="form-select"
+                [ngClass]="{'is-invalid': f.gender.invalid && (f.gender.touched || submitted)}">
+          <option>Male</option>
+          <option>Female</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="f.gender.errors && (f.gender.touched || submitted)">
+          Gender is required.
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Date of Birth *</label>
+        <input type="date"
+               formControlName="dateOfBirth"
+               class="form-control"
+               [ngClass]="{'is-invalid': f.dateOfBirth.invalid && (f.dateOfBirth.touched || submitted)}" />
+        <div class="invalid-feedback" *ngIf="f.dateOfBirth.errors && (f.dateOfBirth.touched || submitted)">
+          Date of birth is required.
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Email *</label>
+        <input type="email"
+               formControlName="email"
+               class="form-control"
+               [ngClass]="{'is-invalid': f.email.invalid && (f.email.touched || submitted)}" />
+        <div class="invalid-feedback" *ngIf="f.email.errors && (f.email.touched || submitted)">
+          <ng-container *ngIf="f.email.errors['required']">Email is required.</ng-container>
+          <ng-container *ngIf="f.email.errors['email']">Please enter a valid email.</ng-container>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Phone *</label>
+        <input formControlName="phone"
+               class="form-control"
+               [ngClass]="{'is-invalid': f.phone.invalid && (f.phone.touched || submitted)}" />
+        <div class="invalid-feedback" *ngIf="f.phone.errors && (f.phone.touched || submitted)">
+          Phone is required.
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Address *</label>
+        <input formControlName="address"
+               class="form-control"
+               [ngClass]="{'is-invalid': f.address.invalid && (f.address.touched || submitted)}" />
+        <div class="invalid-feedback" *ngIf="f.address.errors && (f.address.touched || submitted)">
+          Address is required.
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Photo (<= 1MB)</label>
+      <input type="file"
+             (change)="onPhotoChange($event)"
+             accept="image/*"
+             class="form-control"
+             [ngClass]="{'is-invalid': !!photoError}" />
+      <div class="invalid-feedback" *ngIf="photoError">{{ photoError }}</div>
+    </div>
+
+    <div class="text-center mt-3">
+      <button type="button" class="btn btn-primary" (click)="openCreatePreview()">Create</button>
+      <button type="button" class="btn btn-secondary ms-2" routerLink="/cards">Back to List</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" tabindex="-1" [ngClass]="{'show d-block': showPreview}" *ngIf="showPreview">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Business Card Preview</h5>
+        <button type="button" class="btn-close" (click)="cancelCreate()"></button>
+      </div>
+      <div class="modal-body">
+        <app-card-preview [card]="cardValue"></app-card-preview>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cancelCreate()">Cancel</button>
+        <button class="btn btn-primary" (click)="confirmCreate()">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showPreview"></div>
+
+<div class="modal" tabindex="-1" [ngClass]="{'show d-block': showImportModal}" *ngIf="showImportModal">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ importKind === 'csv' ? 'CSV Preview' : 'XML Preview' }}</h5>
+        <button type="button" class="btn-close" (click)="cancelImport()"></button>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="importKind === 'csv' && csvPreview.length">
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+              <thead>
+                <tr>
+                  <th *ngFor="let key of csvKeys">{{ key }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of csvPreview">
+                  <td *ngFor="let key of csvKeys">{{ row[key] }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div *ngIf="importKind === 'xml' && xmlPreview.length">
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+              <thead>
+                <tr>
+                  <th *ngFor="let key of xmlKeys">{{ key }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of xmlPreview">
+                  <td *ngFor="let key of xmlKeys">{{ row[key] }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div *ngIf="(importKind==='csv' && !csvPreview.length) || (importKind==='xml' && !xmlPreview.length)"
+             class="text-muted">
+          No rows to preview.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="cancelImport()">Cancel</button>
+        <button class="btn btn-primary" (click)="confirmImport()">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show" *ngIf="showImportModal"></div>

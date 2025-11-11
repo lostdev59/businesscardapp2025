@@ -1,0 +1,8 @@
+.card {
+  border-radius: 12px;
+}
+
+img {
+  border-radius: 8px;
+  object-fit: cover;
+}
